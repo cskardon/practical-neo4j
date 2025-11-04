@@ -1,4 +1,4 @@
-param($Stage="",$Password="",$SizeOfCluster=3,$Start="false")
+param($Stage="",$Password="",$SizeOfCluster=3,$Start="false",$Debug="false")
 $Stage = $Stage.ToLower()
 $Start = $Start.ToLower()
 
@@ -38,7 +38,11 @@ if($Stage -eq "" -or $Stage -eq "scripts"){
         Write-Host "`t$script ... " -NoNewline
         try{
             $global:ProgressPreference = 'SilentlyContinue'
-            Invoke-WebRequest -Uri $rootUri$script -OutFile ./scripts/$script
+             if($Debug -eq "false"){
+                Invoke-WebRequest -Uri $rootUri$script -OutFile ./scripts/$script
+            } else {
+                Write-Host "🐞 Debug Mode - skipping download! ..." -NoNewline;
+            };
             Write-Host "Done!" -ForegroundColor Green
         }
         catch{
@@ -63,7 +67,7 @@ if(!(Test-Parameters(@{ Password = $Password}))){
 
 if($Stage -eq "" -or $Stage -eq "download"){
     ./scripts/download.ps1
-    Write-Host "`n`nIf you saw any error messages above press " -NoNewLine; Write-Host "CTRL+C" -ForegroundColor Green -NoNewLine; Write-Host " and try to redownload, then run: '.\Setup-Windows-Cluster.ps1 -Stage unpack' to continue."
+    Write-Host "`n`n ⚠️ If you saw any error messages above press " -NoNewLine; Write-Host "CTRL+C" -ForegroundColor Green -NoNewLine; Write-Host " and try to redownload, then run: '.\Setup-Windows-Cluster.ps1 -Stage unpack' to continue."
     Write-Host "To redownload any of the files specifically, run:"
     Write-Host "`t.\scripts\download.ps1 <name>" -ForegroundColor Yellow -NoNewline; Write-Host " where " -NoNewline; Write-Host "<name>" -ForegroundColor Yellow -NoNewline; Write-Host " can be one of: " -NoNewline; Write-Host "neo4j,jre,apoc,apocnlp,apocmongodb,gds" -ForegroundColor Yellow
     Write-Host "`nOtherwise - Press " -NoNewLine; Write-Host "ENTER" -NoNewLine -ForegroundColor Green; Write-Host " to continue.";

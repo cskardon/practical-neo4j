@@ -1,4 +1,4 @@
-param($Stage="",$Password="",$Start="false")
+param($Stage="",$Password="",$Start="false",$Debug="false")
 $Stage = $Stage.ToLower()
 
 Write-Host "    _   __           __ __  _ " -ForegroundColor Cyan
@@ -11,6 +11,7 @@ Write-Host "                              "
 Write-Host "        SINGLE EDITION        " -ForegroundColor DarkRed -BackgroundColor Yellow -NoNewline; 
 Write-Host "`n";
 
+Write-Host "Check Stage: " + $Stage 
 if($Stage -eq "" -or $Stage -eq "scripts"){
     mkdir scripts -Force > $null
     Write-Host "Downloading Scripts ... "     
@@ -34,7 +35,11 @@ if($Stage -eq "" -or $Stage -eq "scripts"){
         Write-Host "`t$script ... " -NoNewline
         try{
             $global:ProgressPreference = 'SilentlyContinue'
-            Invoke-WebRequest -Uri $rootUri$script -OutFile ./scripts/$script
+            if($Debug -eq "false"){
+                Invoke-WebRequest -Uri $rootUri$script -OutFile ./scripts/$script
+            } else {
+                Write-Host "🐞 Debug Mode - skipping download! ..." -NoNewline;
+            };
             Write-Host "Done!" -ForegroundColor Green
         }
         catch{
